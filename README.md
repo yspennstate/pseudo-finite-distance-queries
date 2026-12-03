@@ -1,6 +1,6 @@
 # An infinite compact space on which finitely many noisy distance queries are optimal
 
-Yitzchak Shmalo, December 2026.
+Yitzchak Shmalo, December 2026. Zenodo: https://doi.org/10.5281/zenodo.24791731
 
 Moran and Nesterova (Reconstruction and secrecy under approximate distance queries, arXiv:2511.06461, NeurIPS 2025)
 study a game in which a reconstructor locates a hidden point of a metric space from answers to distance queries with
