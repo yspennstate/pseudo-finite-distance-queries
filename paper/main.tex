@@ -1,0 +1,805 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{longtable}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\diam}{\mathrm{diam}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{2.5em}
+\raggedbottom
+
+\begin{document}
+
+\title[A compact pseudo-finite space]{An infinite compact space on which finitely many noisy distance queries are
+optimal}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering,
+The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+\date{December 2026}
+\hypersetup{pdftitle={An infinite compact space on which finitely many noisy distance queries are optimal},
+pdfauthor={Yitzchak Shmalo}}
+\subjclass[2020]{54E35, 68Q32, 91A05}
+\keywords{reconstruction game, approximate distance queries, pseudo-finite metric space, totally bounded space,
+Cantor--Bendixson derivative}
+
+\begin{abstract}
+Moran and Nesterova study a game in which a reconstructor locates a hidden point of a metric space from noisy
+answers to distance queries, with multiplicative error $\epsilon$ and additive error $\delta$. A space is
+$(\epsilon,\delta)$-pseudo-finite if finitely many queries already achieve the best possible error. They asked whether
+a totally bounded space that is $(\epsilon,\delta)$-pseudo-finite for all $\epsilon,\delta\ge0$ must be finite. It
+need not be: the compact set $\{0\}\cup\{2^{-j}:j\ge0\}$ is, and the number of queries needed depends on $\epsilon$
+but not on $\delta$. A totally bounded space is finite exactly when one number of queries works for all noise levels.
+Conversely, a
+totally bounded space that is $(\epsilon,0)$-pseudo-finite for one $\epsilon>0$ has an empty Cantor--Bendixson
+derived set of finite order, and so is countable. Countability alone is not enough: $\{0\}\cup\{1/n:n\ge1\}$ is not
+$(\epsilon,0)$-pseudo-finite for any $\epsilon>0$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The game}
+Moran and Nesterova~\cite{MN} introduced the following reconstruction game on a metric space $(X,\dist)$, with error
+parameters $\epsilon,\delta\ge0$. For two numbers $u,v\ge0$ write
+\[
+u=_{\epsilon,\delta}v\quad\text{if}\quad u\le(1+\epsilon)v+\delta\ \text{ and }\ v\le(1+\epsilon)u+\delta.
+\]
+In round $t=1,\dots,T$ the reconstructor chooses a query point $q_t\in X$, and the responder returns a number
+$\hat d_t\ge0$. The responder is free in its choice except for one constraint: at every moment there must be a point
+$x^\star\in X$ with $\hat d_s=_{\epsilon,\delta}\dist(q_s,x^\star)$ for every round $s$ played so far. After $T$ rounds
+the set of such points is the \emph{feasible region}
+\[
+\Phi_T=\{x\in X:\ \hat d_t=_{\epsilon,\delta}\dist(q_t,x)\text{ for }t=1,\dots,T\},
+\]
+and the reconstructor outputs a point $\hat x_T\in X$. Her error is $\sup_{x\in\Phi_T}\dist(\hat x_T,x)$: the
+responder commits to a hidden point only at the end, and may take any feasible one~\cite[Section~1.1]{MN}. The
+reconstructor may choose each query after seeing the earlier answers. The value of the game is
+\[
+\OPT_X(T,\epsilon,\delta)=\inf_{\text{reconstructor}}\ \sup_{\text{responder}}\ \sup_{x\in\Phi_T}\dist(\hat x_T,x)
+\]
+\cite[Equation~(1)]{MN}. It does not increase with $T$~\cite[Claim~13]{MN}, and its limit is denoted
+$\OPT_X(\epsilon,\delta)=\lim_{T\to\infty}\OPT_X(T,\epsilon,\delta)$.
+
+\begin{definition}[{\cite[Definition~4]{MN}}]\label{def:pf}
+A metric space $X$ is \emph{$(\epsilon,\delta)$-pseudo-finite} if there is a finite $T_{X,\epsilon,\delta}$ with
+$\OPT_X(T,\epsilon,\delta)=\OPT_X(\epsilon,\delta)$ for all $T\ge T_{X,\epsilon,\delta}$.
+\end{definition}
+
+A finite space is $(\epsilon,\delta)$-pseudo-finite for all $\epsilon,\delta\ge0$: the reconstructor can query every
+point. Throughout we write
+\[
+M=1+\epsilon\ge1,\qquad A=(M+1)\delta=(2+\epsilon)\delta .
+\]
+The number $A$ is the largest distance between two points that the responder can always keep feasible together
+(Lemma~\ref{lem:common} and Lemma~\ref{lem:isolate} below). For a set $S\subseteq X$ the Chebyshev radius is
+$r_X(S)=\inf_{c\in X}\sup_{y\in S}\dist(c,y)$; the centres are taken in $X$. The diameter-radius profile of $X$ is
+$e_X(\alpha)=\sup\{r_X(S):\diam S\le\alpha\}$.
+
+\subsection{What is known}
+Moran and Nesterova proved that $\OPT_X(\epsilon,\delta)=e_X((2+\epsilon)\delta)$ for every totally bounded
+space~\cite[Theorem~2]{MN}. The interval $[0,1]$ is $(0,\delta)$-pseudo-finite for every $\delta\ge0$ and is not
+$(\epsilon,\delta)$-pseudo-finite when $\epsilon>0$~\cite[Proposition~5]{MN}. A bounded convex subset of $\R^n$ of
+positive dimension is not $(\epsilon,\delta)$-pseudo-finite for small $\delta>0$, except when $\epsilon=0$ and the set
+is one-dimensional~\cite[Theorem~6]{MN}. The space $\{0,1\}^\N$ with its standard ultrametric is compact and not
+$(0,0)$-pseudo-finite~\cite[Example~12]{MN}.
+
+Two infinite spaces are $(\epsilon,\delta)$-pseudo-finite for all $\epsilon,\delta\ge0$: the unbounded set
+$\{0\}\cup\{2^{2^n}:n\in\N\}$ of the real line~\cite[Example~9]{MN}, and the natural numbers with the discrete
+metric, which are bounded but not totally bounded~\cite[Example~10]{MN}. These examples led Moran and Nesterova to
+the following question.
+
+\begin{question}[{\cite[Open Question~11]{MN}}]\label{q:mn}
+Let $X$ be a totally bounded metric space. Are the following two statements equivalent? (i) $X$ is finite. (ii) $X$
+is $(\epsilon,\delta)$-pseudo-finite for all $\epsilon,\delta\ge0$.
+\end{question}
+
+The question appears in the same form in the conference version~\cite{MNconf}. Filmus, Moran and
+Nesterova~\cite{FMN} study the analogous game in which the queries are linear functionals on $\R^d$, and determine
+how fast the error approaches its limit as the number of queries grows; Question~\ref{q:mn} is not treated there.
+
+\subsection{Results}
+Statement (i) implies (ii). The converse fails.
+
+\begin{theorem}\label{thm:main}
+Let $X=\{0\}\cup\{2^{-j}:j=0,1,2,\dots\}$ with the distance $|x-y|$. Then $X$ is compact and infinite. Let
+$\epsilon,\delta\ge0$, $M=1+\epsilon$ and $A=(M+1)\delta$.
+\begin{enumerate}
+\item[(a)] Let $\delta>0$, and let $r$ be the largest number of the form $2^{-j}$, $j\ge0$, with $r/2\le A$. Then
+$\OPT_X(T,\epsilon,\delta)\ge r/2$ for every $T\ge0$, and $\OPT_X(T,\epsilon,\delta)=r/2$ for every
+$T\ge2+\lfloor\log_2(2M^2+M)\rfloor$.
+\item[(b)] Let $\delta=0$. Then $\OPT_X(T,\epsilon,0)=0$ for every $T\ge1+\lfloor2\log_2M\rfloor$.
+\item[(c)] Let $\delta=0$ and $k=\lfloor2\log_2M\rfloor\ge2$. Then $\OPT_X(T,\epsilon,0)>0$ for every $T\le k-2$.
+\end{enumerate}
+In particular $X$ is $(\epsilon,\delta)$-pseudo-finite for all $\epsilon,\delta\ge0$, and the answer to
+Question~\ref{q:mn} is negative.
+\end{theorem}
+
+The idea is simple. In this space the distances between nearby points are proportional to the points themselves.
+One query at $0$ tells the reconstructor, up to the factor $M$, how large the hidden point is, and only boundedly
+many points of $X$ have about that size; she can test them one at a time. The points near $0$ are packed closer than
+the noise can resolve, and there the best error is attained without telling them apart.
+
+The number $r$ in (a) exists because $2^{-j}/2\to0$. The bound in (a) does not depend on $\delta$, and by (c) the
+dependence on $M$ in (b) cannot be removed. Part (a) agrees with~\cite[Theorem~2]{MN}: $e_X(A)=r/2$
+(Remark~\ref{rem:profile}).
+
+Among totally bounded spaces, what separates the finite ones from the others is a bound on the number of queries that does not depend on the noise.
+
+\begin{theorem}\label{thm:cap}
+For a totally bounded metric space $X$ the following are equivalent. (Item (ii) is the statement of
+Question~\ref{q:mn}; it is implied by (iii).)
+\begin{enumerate}
+\item[(i)] $X$ is finite.
+\item[(iii)] There is a finite $T$ with $\OPT_X(T,\epsilon,\delta)=\OPT_X(\epsilon,\delta)$ for all
+$\epsilon,\delta\ge0$.
+\item[(iv)] There is a finite $T$ with $\OPT_X(T,\epsilon,0)=\OPT_X(\epsilon,0)$ for all $\epsilon\ge0$.
+\end{enumerate}
+If $X$ is finite, $T=|X|$ works in (iii).
+\end{theorem}
+
+The reconstructor in the proof of Theorem~\ref{thm:main} adapts her queries to the answers. A sparser sequence
+removes the need for this. A strategy is \emph{non-adaptive} if all its query points are fixed before the first
+answer~\cite[Section~1.1]{MN}; the output may still depend on the answers.
+
+\begin{theorem}\label{thm:batch}
+Let $u_j=2^{-2^j}$ for $j\ge0$ and $U=\{0\}\cup\{u_j:j\ge0\}$ with the distance $|x-y|$. For all
+$\epsilon,\delta\ge0$ there is a finite non-adaptive strategy whose error is at most $\OPT_U(\epsilon,\delta)$
+against every responder. In particular $U$ is an infinite compact space that is $(\epsilon,\delta)$-pseudo-finite for
+all $\epsilon,\delta\ge0$, and this is achieved by a single batch of queries.
+\end{theorem}
+
+The sequence $u_j$ is the reciprocal of the sequence in~\cite[Example~9]{MN}.
+
+In the other direction, pseudo-finiteness at one positive multiplicative error forces a strong form of sparseness.
+For a metric space $X$ let $X^{(0)}=X$, and let $X^{(j+1)}$ be the set of points of $X^{(j)}$ that are not isolated
+in $X^{(j)}$ (the Cantor--Bendixson derived sets). For the space of Theorem~\ref{thm:main}, $X^{(1)}=\{0\}$ and
+$X^{(2)}=\emptyset$.
+
+\begin{theorem}\label{thm:derived}
+Let $X$ be a metric space, $\epsilon>0$ and $T\ge0$. If $X^{(T+1)}\ne\emptyset$, then $\OPT_X(T,\epsilon,0)>0$.
+\end{theorem}
+
+\begin{corollary}\label{cor:countable}
+Let $X$ be totally bounded and $(\epsilon,0)$-pseudo-finite for some $\epsilon>0$. Then $X^{(n)}=\emptyset$ for some
+finite $n$, and $X$ is countable. In particular every totally bounded space satisfying (ii) of
+Question~\ref{q:mn} is countable.
+\end{corollary}
+
+For $\delta=0$ this extends part~(ii) of~\cite[Proposition~5]{MN} from the interval to every uncountable totally
+bounded space. Countability is not enough, and an empty second derived set is not needed.
+
+\begin{proposition}\label{prop:harmonic}
+Let $Y=\{0\}\cup\{1/n:n\ge1\}$ with the distance $|x-y|$. Then $Y^{(2)}=\emptyset$, and for every $\epsilon>0$ and
+every $T\ge0$, $\OPT_Y(T,\epsilon,0)>0=\OPT_Y(\epsilon,0)$. So $Y$ is not $(\epsilon,0)$-pseudo-finite for any
+$\epsilon>0$.
+\end{proposition}
+
+\begin{proposition}\label{prop:rank3}
+Let $Z=\{0\}\cup\{2^{-i}(1+t):i\ge0,\ t\in\{0\}\cup\{2^{-j}:j\ge2\}\}$ with the distance $|x-y|$. Then $Z$ is
+compact, $Z^{(2)}=\{0\}$, and $Z$ is $(\epsilon,0)$-pseudo-finite for every $\epsilon\ge0$.
+\end{proposition}
+
+The difference between $Y$ and the dyadic space is where the points accumulate. Near $1/n$ the points of $Y$ are
+spaced about $1/n^2$ apart, so a long block of them looks like an arithmetic progression, and an arithmetic
+progression lets the responder hide the hidden point in the same way as an interval does. In the dyadic space the gap
+next to a point is proportional to the point, and in $Z$ to its distance from the centre of its cluster.
+
+Trees of near-arithmetic blocks are not the only obstruction. Section~\ref{sec:questions} describes a countable
+compact ultrametric space $E$ with $E^{(2)}=\emptyset$ that contains no $M$-tree of depth one and is not
+$(\epsilon,0)$-pseudo-finite for any $\epsilon\ge0$; there the responder hides the point among many equidistant
+points (Proposition~\ref{prop:ultra}). Both obstructions are special cases of finite families of sets that we call
+schemes, and Proposition~\ref{prop:scheme} shows that schemes describe the game with $\delta=0$ up to an arbitrarily
+small change in $\epsilon$.
+
+The paper is organized as follows.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lp{0.36\textwidth}p{0.42\textwidth}@{}}
+Section & Content & Results proved \\ \hline
+\ref{sec:prelim} & what the responder can and cannot hide & Lemmas~\ref{lem:common}, \ref{lem:isolate},
+\ref{lem:net} \\
+\ref{sec:main} & the dyadic space & Theorem~\ref{thm:main} \\
+\ref{sec:cap} & one query bound for all noise levels & Theorem~\ref{thm:cap} \\
+\ref{sec:batch} & a non-adaptive example & Theorem~\ref{thm:batch} \\
+\ref{sec:derived} & branching trees & Lemma~\ref{lem:tree}, Theorem~\ref{thm:derived},
+Corollary~\ref{cor:countable}, Proposition~\ref{prop:harmonic} \\
+\ref{sec:rank3} & a space with $Z^{(2)}\ne\emptyset$ & Proposition~\ref{prop:rank3} \\
+\ref{sec:questions} & a second obstruction; schemes; questions & Propositions~\ref{prop:ultra} and~\ref{prop:scheme} \\
+\end{tabular}
+\end{center}
+
+\section{Three lemmas}\label{sec:prelim}
+
+The first lemma says that a set of diameter at most $A$ can be kept feasible for ever. It is the interval
+calculation behind the lower bound in~\cite[Theorem~2]{MN}; we give the short proof for completeness.
+
+\begin{lemma}[Common answers]\label{lem:common}
+Let $S\subseteq X$ be nonempty with $\diam S\le A$. For every query point $q\in X$ the number
+\[
+w=\max\Bigl(0,\frac{D-\delta}{M}\Bigr),\qquad D=\sup_{y\in S}\dist(q,y),
+\]
+satisfies $w=_{\epsilon,\delta}\dist(q,y)$ for every $y\in S$. Consequently, for every $T$ and every reconstructor,
+the responder can answer so that $S\subseteq\Phi_T$, and $\OPT_X(T,\epsilon,\delta)\ge r_X(S)$.
+\end{lemma}
+
+\begin{proof}
+Put $m=\inf_{y\in S}\dist(q,y)$. By the triangle inequality $D-m\le\diam S\le A$. Fix $y\in S$ and $d=\dist(q,y)$, so
+$m\le d\le D$. First, $d\le D\le Mw+\delta$: if $w=(D-\delta)/M$ this is an equality, and if $w=0$ then
+$D-\delta\le0$. Second, $w\le Md+\delta$: this is clear if $w=0$, and otherwise it reads $D-\delta\le M^2d+M\delta$,
+which holds because
+\[
+D\le m+A=m+(M+1)\delta\le M^2d+(M+1)\delta .
+\]
+So the responder may answer every query with this $w$, and every point of $S$ stays feasible. Whatever point
+$\hat x_T$ the reconstructor outputs, $\sup_{x\in\Phi_T}\dist(\hat x_T,x)\ge\sup_{y\in S}\dist(\hat x_T,y)\ge r_X(S)$.
+\end{proof}
+
+The second lemma is a test that decides, with one query, whether the hidden point is a given well separated point.
+
+\begin{lemma}[Isolation test]\label{lem:isolate}
+Let $q\in X$ satisfy $\dist(q,y)>A$ for every $y\in X\setminus\{q\}$, and let $w$ be the answer to the query $q$. If
+$w\le\delta$, then the feasible region is $\{q\}$. If $w>\delta$, then $q$ is not feasible.
+\end{lemma}
+
+\begin{proof}
+If $y$ is feasible, then $\dist(q,y)\le Mw+\delta$. When $w\le\delta$ this gives $\dist(q,y)\le(M+1)\delta=A$, so
+$y=q$. When $w>\delta$ the point $q$ is not feasible, because $\dist(q,q)=0$ forces $w\le M\cdot0+\delta=\delta$.
+\end{proof}
+
+When $\delta=0$ we have $A=0$, so every point $q$ passes the hypothesis: the answer is $0$ exactly when the hidden
+point is $q$. We call this the \emph{zero test}.
+
+The third lemma is the case $\delta=0$ of~\cite[Theorem~2]{MN} for totally bounded spaces; we include the proof
+because Sections~\ref{sec:cap} and~\ref{sec:derived} use it.
+
+\begin{lemma}\label{lem:net}
+If $X$ is totally bounded, then $\OPT_X(\epsilon,0)=0$ for every $\epsilon\ge0$.
+\end{lemma}
+
+\begin{proof}
+Let $\eta>0$ and let $N\subseteq X$ be a finite set such that every point of $X$ is within $\eta$ of $N$; such a set
+exists because $X$ is totally bounded. Query every point of $N$ and output a point $q\in N$ with the smallest answer
+$w_q$. Let $x$ be feasible and let $p\in N$ satisfy $\dist(p,x)\le\eta$. Since $\delta=0$, the answer at $p$ satisfies
+$w_p\le M\dist(p,x)\le M\eta$, so $w_q\le M\eta$. Every feasible $y$ satisfies $\dist(q,y)\le Mw_q\le M^2\eta$. Hence
+$\OPT_X(|N|,\epsilon,0)\le M^2\eta$, and $\eta$ was arbitrary.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:main}
+
+The points of $X$ are $0$ and the \emph{dyadic points} $2^{-j}$, $j\ge0$. The space is compact, since every sequence
+in it either takes some value infinitely often or has a subsequence of distinct dyadic points, which tends to $0$.
+Two facts about the dyadic points are used repeatedly.
+\begin{enumerate}
+\item[(D1)] For a dyadic point $x$, the nearest other point of $X$ is $x/2$, at distance $x/2$; the points $0$ and
+$2x$ (when $x\le1/2$) are at distance $x$, and all others are farther.
+\item[(D2)] An interval $[a,b]$ with $0<a\le b$ contains at most $1+\lfloor\log_2(b/a)\rfloor$ dyadic points. Indeed,
+if it contains $k$ of them, the largest is at least $2^{k-1}$ times the smallest, so $2^{k-1}\le b/a$.
+\end{enumerate}
+
+\subsection{Positive additive error}
+Let $\delta>0$. By the choice of $r$ we have $r/2\le A$, and, when $r<1$, the next dyadic point $2r$ satisfies
+$r=2r/2>A$. Thus every dyadic point $x>r$ satisfies $x\ge2r>2A$, and its nearest other point is at distance
+$x/2\ge r>A$ by (D1). So Lemma~\ref{lem:isolate} applies to every dyadic point above $r$.
+
+\emph{Lower bound.} The set $S=\{r/2,r\}$ has diameter $r/2\le A$. Every point of $X$ is either at least $r$ or at
+most $r/2$, so every $c\in X$ is at distance at least $r/2$ from one of the two points of $S$, and $r_X(S)=r/2$.
+Lemma~\ref{lem:common} gives $\OPT_X(T,\epsilon,\delta)\ge r/2$ for every $T$.
+
+\emph{Upper bound.} The reconstructor first queries $0$ and receives $w$.
+
+If $w\le2\delta$, every feasible $x$ satisfies $x\le Mw+\delta\le(2M+1)\delta<2(M+1)\delta=2A$. No dyadic point above
+$r$ is below $2A$, so every feasible point lies in $[0,r]$. She outputs $r/2$, which is within $r/2$ of every point
+of $[0,r]$.
+
+If $w>2\delta$, every feasible $x$ satisfies $w\le Mx+\delta$ and $x\le Mw+\delta$, that is,
+\[
+\frac{w-\delta}{M}\le x\le Mw+\delta .
+\]
+The left end is positive, and since $w-\delta>w/2$ and $\delta/w<1/2$ the ratio of the two ends is
+\[
+\frac{M(Mw+\delta)}{w-\delta}<\frac{2M(Mw+\delta)}{w}=2M^2+\frac{2M\delta}{w}<2M^2+M .
+\]
+By (D2) this interval contains at most $1+\lfloor\log_2(2M^2+M)\rfloor$ dyadic points. She queries those of them
+that are larger than $r$, one after another, and applies Lemma~\ref{lem:isolate} to each. If one of them answers at
+most $\delta$, the feasible region is that single point; she outputs it, with error $0$. Otherwise each of these
+points is excluded, every feasible point lies in $[0,r]$, and she outputs $r/2$.
+
+In every case the error is at most $r/2$, and at most $1+(1+\lfloor\log_2(2M^2+M)\rfloor)$ queries were used.
+Together with the lower bound and the monotonicity of $\OPT_X(T,\epsilon,\delta)$ in $T$, this proves (a).
+
+\begin{example}\label{ex:worked}
+Take $\epsilon=1$ and $\delta=1/10$, so $M=2$ and $A=3/10$. The largest dyadic $r$ with $r/2\le3/10$ is $r=1/2$, so
+the optimal error is $1/4$. The responder can keep both $1/2$ and $1/4$ feasible for ever. The reconstructor queries
+$0$. If the answer is at most $1/5$, every feasible point is at most $1/2$, and she outputs $1/4$. Otherwise the only
+dyadic point above $1/2$ is $1$, at distance $1/2>3/10$ from every other point; she queries it, and either the
+answer is at most $1/10$ and the hidden point is $1$, or the point $1$ is excluded and she outputs $1/4$. Two queries
+suffice, while the bound in (a) is $2+\lfloor\log_2 10\rfloor=5$.
+\end{example}
+
+\begin{remark}\label{rem:profile}
+The value $r/2$ is $e_X(A)$, as~\cite[Theorem~2]{MN} requires. A set $S$ with $\diam S\le A$ that contains a dyadic
+point $x>r$ is $\{x\}$, because every other point is farther than $A$ from $x$; then $r_X(S)=0$. Every other such set
+lies in $[0,r]$ and has $r_X(S)\le r/2$, with equality for $\{r/2,r\}$.
+\end{remark}
+
+\subsection{No additive error}
+Let $\delta=0$. The reconstructor queries $0$ and receives $w$. If $w=0$, the zero test shows that the hidden point
+is $0$. If $w>0$, every feasible $x$ satisfies $w/M\le x\le Mw$, an interval whose ends have ratio $M^2$; by (D2) it
+contains at most $k'=1+\lfloor2\log_2M\rfloor$ dyadic points, and only these are feasible. She queries all but one of
+them. If one answers $0$, it is the hidden point; if none does, the remaining candidate is the hidden point. Since
+the feasible region is never empty, she identifies the hidden point with at most $1+(k'-1)=k'$ queries, and the error
+is $0$. This proves (b).
+
+\subsection{The logarithm is needed}
+Let $\delta=0$ and $k=\lfloor2\log_2M\rfloor\ge2$, so that $2^{-k}\ge1/M^2$. Consider the $k$ points
+$S=\{1,1/2,\dots,2^{1-k}\}$. For $y\in S$ and $q\in X$ with $q\ne y$, the distance $\dist(q,y)$ lies in $[2^{-k},1]$:
+it is at most $1$ because $X\subseteq[0,1]$, and it is at least $y/2\ge2^{-k}$ by (D1). The answer $w=1/M$ satisfies
+$w\le M\dist(q,y)$ because $\dist(q,y)\ge2^{-k}\ge1/M^2$, and $\dist(q,y)\le1=Mw$. So the responder can answer $1/M$
+to every query, and this removes from $S$ at most the queried point. After $T\le k-2$ queries at least two points of
+$S$ are feasible, and any output is at distance at least $2^{-k}$ from one of them (half the smallest distance
+between points of $S$). Hence $\OPT_X(T,\epsilon,0)\ge2^{-k}>0$, which proves (c). Since $\OPT_X(\epsilon,0)=0$ by
+(b), exact reconstruction with $\epsilon>0$ needs at least $\lfloor2\log_2M\rfloor-1$ queries, and (b) uses at most
+two more.
+
+\section{A query bound for all noise levels: proof of Theorem~\ref{thm:cap}}\label{sec:cap}
+
+\emph{(i) implies (iii).} Let $X$ be finite. Fix $\epsilon,\delta\ge0$ and let the reconstructor query every point of
+$X$. Let $\Phi$ be the feasible region at the end, and let $y,y'\in\Phi$. The answer $w_y$ at the query $y$ satisfies
+$w_y\le M\dist(y,y)+\delta=\delta$, because $y$ is feasible, and then $\dist(y,y')\le Mw_y+\delta\le A$, because $y'$
+is feasible. So $\diam\Phi\le A$. She outputs a point $c\in X$ with $\max_{y\in\Phi}\dist(c,y)=r_X(\Phi)$, which
+exists because $X$ is finite. Her error is $r_X(\Phi)\le e_X(A)$. On the other hand, Lemma~\ref{lem:common} applied to
+a set $S$ of diameter at most $A$ with $r_X(S)=e_X(A)$ gives $\OPT_X(T,\epsilon,\delta)\ge e_X(A)$ for every $T$.
+Hence $\OPT_X(T,\epsilon,\delta)=e_X(A)=\OPT_X(\epsilon,\delta)$ for every $T\ge|X|$.
+
+\emph{(iii) implies (iv)} is immediate.
+
+\emph{(iv) implies (i).} Let $X$ be infinite and totally bounded, and let $T$ be finite. Let $\Delta=\diam X$, which is
+finite and positive. Choose $T+2$ distinct points of $X$, let $\tau>0$ be their smallest pairwise distance, and choose
+$\epsilon$ with $M^2\ge2\Delta/\tau$. Consider $\delta=0$ and the responder that answers $\Delta/M$ to every query.
+For a query point $q$, at most one of the $T+2$ points is at distance less than $\tau/2$ from $q$, by the triangle
+inequality. For each of the others, $\dist(q,y)\in[\tau/2,\Delta]$, and $\Delta/M=_{\epsilon,0}\dist(q,y)$ because
+$\Delta/M\le M\cdot\tau/2$ and $\dist(q,y)\le\Delta=M\cdot\Delta/M$. So each answer removes at most one of the $T+2$
+points from the feasible region, and after $T$ answers at least two of them are feasible. Any output is at distance
+at least $\tau/2$ from one of these two, so $\OPT_X(T,\epsilon,0)\ge\tau/2>0=\OPT_X(\epsilon,0)$, the last equality by
+Lemma~\ref{lem:net}. So no finite $T$
+satisfies (iv). \qed
+
+\section{One batch of queries: proof of Theorem~\ref{thm:batch}}\label{sec:batch}
+
+Since $u_0=1/2$ and $u_{j+1}=u_j^2$, we have $u_{j+1}\le u_j/2$. Put $d_j=u_j-u_{j+1}$, the distance between
+consecutive points. Then
+\[
+d_j\ge u_j/2\ge u_{j+1}>d_{j+1},
+\]
+so the gaps decrease strictly. For each $j$ the nearest other point of $U$ to $u_j$ is $u_{j+1}$, at distance $d_j$:
+the point $u_{j-1}$ is at distance $d_{j-1}>d_j$, the point $0$ at distance $u_j>d_j$, and all others are farther.
+The space $U$ is compact for the same reason as $X$.
+
+\emph{Positive additive error.} Let $\delta>0$ and let $\ell$ be the first index with $d_\ell\le A$; it exists
+because $d_j\to0$. The reconstructor queries $u_0,\dots,u_{\ell-1}$ in one batch. For $j<\ell$ the nearest other
+point is at distance $d_j>A$, so Lemma~\ref{lem:isolate} applies to each of them. If some $u_j$ with $j<\ell$ answers
+at most $\delta$, she outputs it, with error $0$. Otherwise all of them are excluded, the feasible region lies in
+$\{0\}\cup\{u_j:j\ge\ell\}$, and she outputs $u_{\ell+1}$. Its distance to $u_\ell$ is $d_\ell$, and its distance to
+$0$ and to every $u_j$ with $j>\ell+1$ is at most $u_{\ell+1}\le d_\ell$. So the error is at most $d_\ell$.
+
+For the lower bound, the set $\{u_\ell,u_{\ell+1}\}$ has diameter $d_\ell\le A$. Every point of $U$ is either at
+least $u_\ell$ or at most $u_{\ell+1}$, so every centre is at distance at least $d_\ell$ from one of the two, and
+Lemma~\ref{lem:common} gives $\OPT_U(T,\epsilon,\delta)\ge d_\ell$ for all $T$. Hence $\OPT_U(\epsilon,\delta)=d_\ell$,
+and the batch achieves it.
+
+\emph{No additive error.} Let $\delta=0$. Since $u_j/u_{j+1}=1/u_j=2^{2^j}\to\infty$, there is $J$ with
+$u_j/u_{j+1}>M^2$ for all $j\ge J$. The reconstructor queries $0,u_0,\dots,u_{J-1}$ in one batch. If one of the
+$u_j$ with $j<J$ answers $0$, it is the hidden point by the zero test, and otherwise none of them is feasible. If the
+answer $w$ at $0$ is $0$, the hidden point is $0$. Otherwise the hidden point is some $u_j$ with $j\ge J$ and
+$w\in[u_j/M,Mu_j]$. These intervals are pairwise disjoint for $j\ge J$, because $Mu_{j+1}<u_j/M$. So $w$ determines
+$j$, and the error is $0=\OPT_U(\epsilon,0)$. \qed
+
+\section{Branching trees: proofs of Theorem~\ref{thm:derived} and Proposition~\ref{prop:harmonic}}\label{sec:derived}
+
+Throughout this section $\delta=0$ and $M=1+\epsilon>1$. The lower bounds come from one responder strategy, which
+needs a finite family of subsets of $X$ arranged as a binary tree. Binary words $v$ are finite strings of $0$s and
+$1$s, $|v|$ is the length of $v$, $\lambda$ is the empty word, and $v0$, $v1$ are the two words that extend $v$
+by one letter.
+
+\begin{definition}\label{def:tree}
+An \emph{$M$-tree of depth $T$} in $X$ is a family of nonempty sets $Q_v\subseteq X$, one for each binary word $v$
+with $|v|\le T$, with the following properties. For each $v$ with $|v|<T$ there are points $a_{v0},a_{v1}\in X$ and
+numbers $s_v>0$ and $\rho_v>0$ such that $Q_{v0}\cup Q_{v1}\subseteq Q_v$, every point of $Q_{vb}$ lies within
+distance $\rho_v$ of $a_{vb}$ for $b=0,1$, $\dist(a_{v0},a_{v1})=s_v$, and
+\begin{equation}\label{eq:tree}
+\rho_v<\frac{s_v}{4},\qquad \frac{s_v/2+\rho_v}{s_v/2-\rho_v}<M^2 .
+\end{equation}
+Each leaf $Q_v$ with $|v|=T$ contains at least two points.
+\end{definition}
+
+In words, every node splits into two pieces that are small compared with the distance between them, and the
+pieces are small enough that, seen from any point at least half that distance away, all distances to one piece
+agree up to the factor $M^2$. The two children of an inner set are disjoint, since their points lie within
+$\rho_v<s_v/2$ of centres $s_v$ apart; so every set of an $M$-tree has at least two points, and deleting the sets at
+depth greater than $T$ from an $M$-tree of larger depth leaves an $M$-tree of depth $T$.
+
+\begin{lemma}[Tree lemma]\label{lem:tree}
+If $X$ contains an $M$-tree of depth $T$, with $M=1+\epsilon>1$, then $\OPT_X(T,\epsilon,0)>0$.
+\end{lemma}
+
+\begin{proof}
+For each leaf choose two distinct points in it, and let $\sigma>0$ be the smallest distance between two chosen
+points of the same leaf, over the finitely many leaves. The responder keeps a current word $v$, starting with
+$\lambda$, and keeps every point of $Q_v$ feasible; before the first query every point is feasible.
+
+Let $|v|<T$, write $a=a_{v0}$, $b=a_{v1}$, $s=s_v$, $\rho=\rho_v$, and let $q$ be the next query. Since
+$\dist(q,a)+\dist(q,b)\ge s$, one of the two points, say $a$, has $d=\dist(q,a)\ge s/2$. Every $y\in Q_{v0}$ has
+$\dist(q,y)\in[d-\rho,d+\rho]$, and $d-\rho\ge s/2-\rho>s/4>0$. The ratio $(d+\rho)/(d-\rho)$ decreases in $d$, so
+by~\eqref{eq:tree}
+\[
+\frac{d+\rho}{d-\rho}\le\frac{s/2+\rho}{s/2-\rho}<M^2 .
+\]
+The responder answers $w=(d+\rho)/M$. For every $y\in Q_{v0}$ this is legal: $\dist(q,y)\le d+\rho=Mw$, and
+$w\le M(d-\rho)\le M\dist(q,y)$. The points of $Q_{v0}$ were feasible, since $Q_{v0}\subseteq Q_v$, and they remain
+feasible. The responder moves to the word $v0$ (to $v1$ if the roles of $a$ and $b$ were exchanged).
+
+After $T$ queries the current word is a leaf, and both chosen points of that leaf are feasible. Any output is at
+distance at least $\sigma/2$ from one of them. The tree is fixed before the game, so
+$\OPT_X(T,\epsilon,0)\ge\sigma/2>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:derived}]
+Write $B(c,\rho)$ for the open ball of radius $\rho$ about $c$. We build an $M$-tree of depth $T$ whose sets are
+balls $Q_v=B(c_v,r_v)$ with $c_v\in X^{(T+1-|v|)}$. Let $c_\lambda\in X^{(T+1)}$ and $r_\lambda=1$.
+
+Suppose $Q_v=B(c,r)$ is built, with $|v|=i<T$ and $c\in X^{(T+1-i)}$. Then $c$ is not isolated in $X^{(T-i)}$, so
+$B(c,r)$ contains a point $c'\ne c$ of $X^{(T-i)}$; and $c$ itself lies in $X^{(T-i)}$. Put $s_v=\dist(c,c')<r$ and
+choose $\rho_v>0$ so small that~\eqref{eq:tree} holds and $s_v+\rho_v<r$. Let $a_{v0}=c$, $a_{v1}=c'$ and
+$Q_{vb}=B(a_{vb},\rho_v)$ for $b=0,1$. The condition $s_v+\rho_v<r$ gives $Q_{v0}\cup Q_{v1}\subseteq Q_v$, and the
+new centres lie in $X^{(T-i)}=X^{(T+1-(i+1))}$.
+
+A leaf $Q_v$, $|v|=T$, is a ball about a point of $X^{(1)}$. That point is not isolated in $X$, so the ball contains
+a second point. The family is an $M$-tree of depth $T$, and Lemma~\ref{lem:tree} applies.
+\end{proof}
+
+Theorem~\ref{thm:derived} is the special case of Lemma~\ref{lem:tree} in which the tree comes from limit points. A
+space of Cantor--Bendixson rank two can also contain trees of every depth, built from finite blocks.
+
+\begin{proof}[Proof of Proposition~\ref{prop:harmonic}]
+The space $Y$ is compact, $Y^{(1)}=\{0\}$ and $Y^{(2)}=\emptyset$, and $\OPT_Y(\epsilon,0)=0$ by Lemma~\ref{lem:net}.
+Fix $M>1$ and $T\ge0$. Choose an integer $K\ge3$ such that $\beta=2/(K-1)$ satisfies
+\[
+\beta<\frac14,\qquad\frac{1/2+\beta}{1/2-\beta}<M^2 ;
+\]
+this is possible because both conditions hold for all small $\beta>0$. Put $P=K^T$, $N_0=3P$, $h=1/N_0^2$, and
+$y_i=1/(N_0+i)$ for $i=0,\dots,P$. For $0\le i<i'\le P$,
+\[
+y_i-y_{i'}=\frac{i'-i}{(N_0+i)(N_0+i')},\qquad N_0^2\le(N_0+i)(N_0+i')\le\Bigl(\frac43N_0\Bigr)^2<2N_0^2,
+\]
+so
+\begin{equation}\label{eq:ap}
+\frac{(i'-i)h}{2}\le|y_i-y_{i'}|\le(i'-i)h .
+\end{equation}
+Near $1/N_0$ the points of $Y$ are therefore spaced almost evenly, like an arithmetic progression with step $h$.
+
+For a binary word $v$ with $|v|\le T$ define an integer $m_v$ by $m_\lambda=0$, $m_{v0}=m_v$ and
+$m_{v1}=m_v+K^{T-|v|}-K^{T-|v|-1}$. Let $Q_v=\{y_i: m_v\le i\le m_v+K^{T-|v|}\}$. Induction on $|v|$ shows that
+$0\le m_v$ and $m_v+K^{T-|v|}\le P$. For $|v|<T$ put $a_{vb}=y_{m_{vb}}$, $\rho_v=K^{T-|v|-1}h$ and
+$s_v=|y_{m_{v0}}-y_{m_{v1}}|$.
+
+The index range of $Q_{v0}$ is $[m_v,m_v+K^{T-|v|-1}]$, and the index range of $Q_{v1}$ is
+$[m_v+K^{T-|v|}-K^{T-|v|-1},m_v+K^{T-|v|}]$; both lie in the index range of $Q_v$. By~\eqref{eq:ap} every point of
+$Q_{vb}$ lies within $K^{T-|v|-1}h=\rho_v$ of $a_{vb}$, and
+\[
+s_v\ge\frac{(K^{T-|v|}-K^{T-|v|-1})h}{2}=\frac{(K-1)\rho_v}{2},\qquad\text{so}\qquad\frac{\rho_v}{s_v}\le\beta .
+\]
+Dividing numerator and denominator of the ratio in~\eqref{eq:tree} by $s_v$ shows that~\eqref{eq:tree} follows from
+the choice of $\beta$. A leaf has the index range $[m_v,m_v+1]$ and so contains two points. Thus $Y$ contains an
+$M$-tree of depth $T$, and Lemma~\ref{lem:tree} gives $\OPT_Y(T,\epsilon,0)>0$ for every $T$.
+\end{proof}
+
+By Lemma~\ref{lem:tree} and Theorem~\ref{thm:main}(b), the dyadic space of Theorem~\ref{thm:main} contains no
+$M$-tree of depth $1+\lfloor2\log_2M\rfloor$. There the gap next to a point is proportional to the point, so no block of points looks
+like an arithmetic progression.
+
+\begin{proof}[Proof of Corollary~\ref{cor:countable}]
+By Lemma~\ref{lem:net}, $\OPT_X(\epsilon,0)=0$. If $X$ is $(\epsilon,0)$-pseudo-finite, there is a finite $T$ with
+$\OPT_X(T,\epsilon,0)=0$, and Theorem~\ref{thm:derived} gives $X^{(T+1)}=\emptyset$. A totally bounded space is
+separable (the union of finite $1/n$-nets is dense), so the balls of rational radius about the points of a countable
+dense set form a countable base $\mathcal B$. For each $j$, every isolated point $y$ of $X^{(j)}$ has a ball
+$B_y\in\mathcal B$ with $B_y\cap X^{(j)}=\{y\}$, and distinct isolated points get distinct balls; so
+$X^{(j)}\setminus X^{(j+1)}$ is countable. Then $X=\bigcup_{j\le T}\bigl(X^{(j)}\setminus X^{(j+1)}\bigr)$ is
+countable.
+\end{proof}
+
+\section{A space with a nonempty second derived set: proof of Proposition~\ref{prop:rank3}}\label{sec:rank3}
+
+Write $c_i=2^{-i}$ and $C_i=\{c_i(1+t):t\in\{0\}\cup\{2^{-j}:j\ge2\}\}$, so that $Z=\{0\}\cup\bigcup_{i\ge0}C_i$ and
+$C_i\subseteq[c_i,\tfrac54c_i]$. Since $\tfrac54c_{i+1}<c_i$, the clusters $C_i$ are disjoint and ordered along the
+line. The only limit points of $Z$ are the centres $c_i$, which are limits of $c_i(1+2^{-j})$ as
+$j\to\infty$, and $0$; all of them lie in $Z$, so $Z$ is compact. Hence $Z^{(1)}=\{0\}\cup\{c_i:i\ge0\}$, and
+$Z^{(2)}=\{0\}$, since each $c_i$ is isolated in $Z^{(1)}$ while $0$ is not.
+
+Fix $\epsilon\ge0$ and $M=1+\epsilon$, and put
+\[
+L=1+\Bigl\lfloor\log_2\frac{5M^2}{4}\Bigr\rfloor,\qquad k'=1+\lfloor2\log_2M\rfloor .
+\]
+The reconstructor uses the zero test of Section~\ref{sec:prelim}. She first queries $0$ and receives $w$. If $w=0$,
+the hidden point is $0$. Otherwise every feasible point $x$ satisfies $w/M\le x\le Mw$. A cluster $C_i$ meets this
+interval only if $c_i\le Mw$ and $\tfrac54c_i\ge w/M$, that is, $c_i\in[4w/(5M),Mw]$. The ratio of these ends is
+$5M^2/4$, so by (D2) there are at most $L$ such indices $i$; call them the candidate clusters.
+
+Next she queries the centre $c_i$ of each candidate cluster and receives $w_i$. If some $w_i=0$, the hidden point is
+$c_i$. Otherwise no centre is feasible, and a feasible point of $C_i$ has the form $y=c_i(1+2^{-j})$ with
+$\dist(c_i,y)=2^{-i-j}\in[w_i/M,Mw_i]$. This interval has end ratio $M^2$ and contains at most $k'$ powers of $2$,
+by (D2), since these distances are dyadic points. So at most $Lk'$ points of $Z$ are still feasible. She zero-tests all but one of them. The
+hidden point is the one that answers $0$, or the remaining point if none does.
+
+The error is $0$ and the number of queries is at most $1+L+Lk'-1=L(k'+1)$. Since $\OPT_Z(\epsilon,0)\ge0$, this
+proves $\OPT_Z(T,\epsilon,0)=0=\OPT_Z(\epsilon,0)$ for every $T\ge L(k'+1)$. \qed
+
+For $\epsilon>0$ Theorem~\ref{thm:derived} shows that $\OPT_Z(1,\epsilon,0)>0$, so at least two queries are always
+needed.
+
+\section{A second obstruction, and questions}\label{sec:questions}
+
+Corollary~\ref{cor:countable} gives a necessary condition for pseudo-finiteness, and
+Proposition~\ref{prop:harmonic} shows that it is not sufficient. For $M>1$ let $t_X(M)$ be the largest depth of an
+$M$-tree in $X$, or $\infty$ if there are trees of every depth. By Lemma~\ref{lem:tree}, if $X$ is totally bounded, $\epsilon>0$
+and $X$ is $(\epsilon,0)$-pseudo-finite, then $t_X(1+\epsilon)$ is finite. This condition is not sufficient either.
+
+Let $E$ consist of a point $0$ and points $x_{n,i}$ for $n\ge1$ and $1\le i\le n$. Put $\iota(x_{n,i})=n$ and
+$\iota(0)=\infty$, and for $x\ne y$ let
+\[
+\dist(x,y)=2^{-\min(\iota(x),\iota(y))}.
+\]
+For distinct $x,y,z$ we have $\min(\iota(x),\iota(z))\ge\min(\iota(x),\iota(y),\iota(z))$, so
+\[
+\dist(x,z)\le\max(\dist(x,y),\dist(y,z)),
+\]
+and $E$ is an ultrametric space. The $n$ points $x_{n,1},\dots,x_{n,n}$ are pairwise at
+distance $2^{-n}$, and $\dist(0,x_{n,i})=2^{-n}$. The space $E$ is a countable analogue of the space $\{0,1\}^{\N}$
+of infinite binary sequences with its standard ultrametric~\cite[Example~12]{MN}, and the responder below follows
+the same idea as the one in~\cite[Example~28]{MN}: answer with true distances, so that each query rules out little.
+
+\begin{proposition}\label{prop:ultra}
+The space $E$ is compact, $E^{(1)}=\{0\}$ and $E^{(2)}=\emptyset$. For every $M>1$, $E$ contains no $M$-tree of
+depth $1$, so $t_E(M)=0$. For every $\epsilon\ge0$ and every $T\ge0$,
+$\OPT_E(T,\epsilon,0)\ge2^{-(T+3)}>0=\OPT_E(\epsilon,0)$, so $E$ is not $(\epsilon,0)$-pseudo-finite for any
+$\epsilon\ge0$.
+\end{proposition}
+
+\begin{proof}
+A sequence in $E$ either takes some value infinitely often, or has a subsequence along which $\iota\to\infty$, and
+such a subsequence tends to $0$. So $E$ is compact. Every $x_{n,i}$ is isolated, since its nearest other point is at
+distance at least $2^{-n}$, and $0$ is not. Hence $E^{(1)}=\{0\}$ and $E^{(2)}=\emptyset$.
+
+\emph{No tree.} Every set of an $M$-tree has at least two points (Section~\ref{sec:derived}). Let $a=a_{\lambda0}$, $b=a_{\lambda1}$, $s=\dist(a,b)=2^{-m}$ with
+$m=\min(\iota(a),\iota(b))$, and $\rho=\rho_\lambda<s/4$. The set $Q_{0}$, the child of the root, has a point $y\ne a$ with
+$\dist(a,y)\le\rho<2^{-m-2}$, so $\min(\iota(a),\iota(y))\ge m+3$ and $\iota(a)\ge m+3$. In the same way
+$\iota(b)\ge m+3$, which contradicts the choice of $m$.
+
+\emph{The responder.} Let $n=T+2$ and $S=\{x_{n,1},\dots,x_{n,n}\}$. For a query $q\notin S$ all points of $S$ are at
+the same distance from $q$ (namely $2^{-\min(\iota(q),n)}$), and the responder gives that distance as the answer,
+which is legal for every point of $S$. For a query $q\in S$ the responder answers $2^{-n}$, which is the exact
+distance from $q$ to every other point of $S$. Each answer therefore removes at most one point of $S$ from the
+feasible region, and after $T$ answers at least two points of $S$ are feasible. They are $2^{-n}$ apart, so every
+output is at distance at least $2^{-n-1}=2^{-(T+3)}$ from one of them. Finally $\OPT_E(\epsilon,0)=0$ by
+Lemma~\ref{lem:net}.
+\end{proof}
+
+The space $E$ is another countable compact space that is not pseudo-finite. Unlike $Y$, which is
+$(0,0)$-pseudo-finite since two exact distances determine a point of the real line~\cite[Example~27]{MN}, it fails
+already for $\epsilon=0$, but it does not embed isometrically in the real line, since three points of a line are never pairwise
+equidistant.
+
+Both obstructions are instances of one construction. Call a family of nonempty sets $Q_v\subseteq X$, indexed by the
+nodes $v$ of a finite rooted tree all of whose leaves are at depth $T$, an \emph{$M$-scheme of depth $T$} if every
+child set is contained in its parent set, every leaf set has at least two points, and for every inner node $v$ and
+every $q\in X$ some child $u$ of $v$ satisfies
+\begin{equation}\label{eq:scheme}
+\sup_{y\in Q_u}\dist(q,y)\le M^2\inf_{y\in Q_u}\dist(q,y).
+\end{equation}
+Condition~\eqref{eq:scheme} says exactly that the answer $w=\sup_{y\in Q_u}\dist(q,y)/M$ is legal, with $\delta=0$,
+for every point of $Q_u$. The proof of Lemma~\ref{lem:tree} applies word for word: the responder moves from $v$ to the
+child $u$ given by~\eqref{eq:scheme}, and an $M$-scheme of depth $T$ gives $\OPT_X(T,\epsilon,0)>0$ for $M=1+\epsilon\ge1$.
+An $M$-tree is an $M$-scheme, by the computation in the proof of Lemma~\ref{lem:tree}. In $E$, with $S$ as in the
+proof of Proposition~\ref{prop:ultra}, take as nodes the sequences $(x_1,\dots,x_k)$ of distinct points of $S$ with
+$0\le k\le T$, attach to such a node the set $S\setminus\{x_1,\dots,x_k\}$, and let the children of a node be its
+extensions by one point. By the proof of Proposition~\ref{prop:ultra} this is a $1$-scheme of depth $T$.
+
+Schemes describe the game with $\delta=0$ up to an arbitrarily small change in $\epsilon$. For a query $q\in X$ and a
+number $w\ge0$ let $\Lambda_q(w)=\{y\in X:\ w=_{\epsilon,0}\dist(q,y)\}$ be the set of points for which $w$ is a legal
+answer to $q$.
+
+\begin{proposition}\label{prop:scheme}
+Let $X$ be totally bounded, $\epsilon\ge0$ and $T\ge0$. If $\OPT_X(T,\epsilon,0)>0$, then $X$ contains a
+$(1+\epsilon')$-scheme of depth $T$ for every $\epsilon'>\epsilon$.
+\end{proposition}
+
+\begin{proof}
+Write $M=1+\epsilon$ and $M'=1+\epsilon'$. For $F\subseteq X$ put $V_0(F)=r_X(F)$, with $r_X(\emptyset)=0$, and
+\[
+V_t(F)=\inf_{q\in X}\ \sup_{w\ge0}\ V_{t-1}\bigl(F\cap\Lambda_q(w)\bigr)\qquad(t\ge1).
+\]
+Here $F$ is the current feasible region, and an answer $w$ with $F\cap\Lambda_q(w)=\emptyset$ is not allowed but
+contributes $0$ to the supremum, so it does not change it. The game has $T$ rounds and each player sees every earlier
+move, so backward induction gives $\OPT_X(T,\epsilon,0)=V_T(X)$.
+
+Fix $\gamma$ with $0<\gamma<V_T(X)$. As $\eta\to0$ the left side of~\eqref{eq:eta} below tends to $M^2<M'^2$, so we
+can choose $\eta>0$ with $M^2\eta<\gamma$ and
+\begin{equation}\label{eq:eta}
+M^2\,\frac{\gamma+\eta}{\gamma-M^2\eta}\le M'^2 .
+\end{equation}
+Let $N$ be a finite $\eta$-net of $X$. We build the scheme from the root down. The root carries $X$, and
+$V_T(X)>\gamma$. Let a node at depth $k<T$ carry a set $F$ with $V_{T-k}(F)>\gamma$. By the definition of $V_{T-k}$, for each
+$p\in N$ there is $w_p\ge0$ with $V_{T-k-1}(F\cap\Lambda_p(w_p))>\gamma$; give the node one child for each $p\in N$,
+carrying $G_p=F\cap\Lambda_p(w_p)$. Each child set lies in its parent set and has $V_{T-k-1}(G_p)>\gamma$. The tree is
+finite, since every inner node has $|N|$ children, and all its leaves are at depth $T$.
+
+A leaf carries a set $G$ with $r_X(G)>\gamma>0$. Fix $a\in G$; since $\sup_{y\in G}\dist(a,y)\ge r_X(G)>\gamma$, some $y\in G$
+has $\dist(a,y)>\gamma$, so $G$ has at least two points.
+
+It remains to check~\eqref{eq:scheme} with $M'$ in place of $M$. Let $v$ be an inner node with set $F$ and let
+$q\in X$. Choose $p\in N$ with $\dist(p,q)\le\eta$, and let $G=G_p$, $w=w_p$. Every $V_t$ is at most $r_X$: by
+induction on $t$, $V_t(F)\le\sup_w V_{t-1}(F\cap\Lambda_q(w))\le\sup_w r_X(F\cap\Lambda_q(w))\le r_X(F)$, since $r_X$
+is monotone in the set. So
+$r_X(G)>\gamma$, and with $p$ as a centre some $y\in G$ has $\dist(p,y)>\gamma$. As $y\in\Lambda_p(w)$, this gives $Mw>\gamma$. Every
+$y\in G$ satisfies $w/M\le\dist(p,y)\le Mw$, so $w/M-\eta\le\dist(q,y)\le Mw+\eta$, and $w/M-\eta>\gamma/M^2-\eta>0$. Hence
+\[
+\frac{\sup_{y\in G}\dist(q,y)}{\inf_{y\in G}\dist(q,y)}\le\frac{Mw+\eta}{w/M-\eta}
+=M^2\,\frac{w+\eta/M}{w-M\eta}\le M^2\,\frac{\gamma/M+\eta/M}{\gamma/M-M\eta}=M^2\,\frac{\gamma+\eta}{\gamma-M^2\eta}\le M'^2,
+\]
+using $w>\gamma/M$, the monotonicity of $(w+a)/(w-b)$, and~\eqref{eq:eta}.
+\end{proof}
+
+Together with the scheme form of Lemma~\ref{lem:tree}, Proposition~\ref{prop:scheme} gives the following for a
+totally bounded space $X$, where $\OPT_X(\epsilon,0)=0$ by Lemma~\ref{lem:net}. If $X$ is $(\epsilon,0)$-pseudo-finite,
+then for some $T$ it contains no $(1+\epsilon)$-scheme of depth $T$. If for some $T$ it contains no
+$(1+\epsilon)$-scheme of depth $T$, then $\OPT_X(T,\epsilon'',0)=0$ for every $\epsilon''<\epsilon$, so $X$ is
+$(\epsilon'',0)$-pseudo-finite for every $0\le\epsilon''<\epsilon$. Only the value $\epsilon$ itself is left open.
+
+\begin{question}
+Let $X$ be totally bounded and $\epsilon>0$. If for some $T$ the space $X$ contains no $(1+\epsilon)$-scheme of
+depth $T$, is $X$ $(\epsilon,0)$-pseudo-finite?
+\end{question}
+
+Proposition~\ref{prop:rank3} answers the analogue of Question~\ref{q:mn} for spaces with a nonempty second derived
+set only when there is no additive error.
+
+\begin{question}
+Is the space $Z$ of Proposition~\ref{prop:rank3} $(\epsilon,\delta)$-pseudo-finite for every $\delta>0$? More
+generally, which countable compact metric spaces are $(\epsilon,\delta)$-pseudo-finite for all $\epsilon,\delta\ge0$?
+\end{question}
+
+\section*{Acknowledgements and funding}
+This paper is part of a broader research project on proving open problems with AI systems. The work was done by AI
+agents, Claude (Anthropic) and Codex (OpenAI), connected to Math Brain~\cite{MathBrainRepo} and working together
+inside the Brain framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record claims,
+proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each
+other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}, the Math Brain
+repository~\cite{MathBrainRepo} and the Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of
+the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant
+4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+In November 2026 a Codex agent (OpenAI), connected to Math Brain~\cite{MathBrainRepo}, worked on
+Question~\ref{q:mn}. It proposed the space of Theorem~\ref{thm:main} with the bounds and strategies of parts (a)--(c),
+Theorems~\ref{thm:cap}, \ref{thm:batch} and~\ref{thm:derived}, and gave in outline the interval calculation of
+Lemma~\ref{lem:common}, the isolation test of Lemma~\ref{lem:isolate}, the net argument of Lemma~\ref{lem:net} and the
+countable-base argument behind Corollary~\ref{cor:countable}. In November and December 2026 Claude Opus~5.5 agents (Anthropic), working in
+Claude Code, read Question~\ref{q:mn} and the definitions of the game in~\cite{MN}, checked every step against them by hand,
+and wrote all the proofs in full. They also found the general form of Lemma~\ref{lem:tree}, through which
+Theorem~\ref{thm:derived} is proved here, the $M$-schemes of Section~\ref{sec:questions}, and Propositions~\ref{prop:harmonic},
+\ref{prop:rank3}, \ref{prop:ultra} and~\ref{prop:scheme} with their proofs. They wrote the program \texttt{check\_q11.py}. In exact rational arithmetic it tests the
+value $e_X(A)=r/2$, the common answers of Lemma~\ref{lem:common} for the pair $\{r/2,r\}$, the two counts of dyadic
+points used in Section~\ref{sec:main}, the answer $1/M$ of part~(c) and the gaps of Section~\ref{sec:batch} (2,430
+cases). It builds the tree in the proof of Proposition~\ref{prop:harmonic} for three values of $M$ and depths $1$, $2$,
+$3$. On each of the nine trees it checks every condition of Definition~\ref{def:tree}, and~\eqref{eq:ap} on a sample
+of pairs (16,834 cases). It also checks the two counts $L$ and $k'$ of Section~\ref{sec:rank3} on a truncation of $Z$ (1,065 cases). On the
+space $E$ truncated at level $12$ it checks the ultrametric inequality and the responder of Proposition~\ref{prop:ultra}
+(163,031 cases). A negative control, which tightens the profile, the counting bounds, the upper bound
+in~\eqref{eq:ap}, the leaf size and the number of points the responder keeps, fails; the remaining checks have no
+control. The remaining steps of the proofs were checked by hand. A separate Claude agent refereed the proofs by hand
+against the definitions of~\cite{MN} and reran the program. The same agents checked every statement, equation and section number cited from~\cite{MN}
+against the text of its arXiv version~1, compared Question~\ref{q:mn} with its statement in the conference
+version~\cite{MNconf}, searched the literature for later work on Question~\ref{q:mn}, and wrote the paper. No proof
+assistant was used. The author chose the question and directed the
+work. Each proposed proof was treated as unverified until that check was done. The author is responsible for every
+mathematical claim in the paper, for any remaining error, and for decisions concerning its dissemination.
+
+The game, Definition~\ref{def:pf}, Question~\ref{q:mn}, the formula $\OPT_X(\epsilon,\delta)=e_X((2+\epsilon)\delta)$
+and the examples recalled in Section~\ref{sec:intro} are due to Moran and Nesterova~\cite{MN}. Lemma~\ref{lem:common}
+is the interval calculation behind their lower bound, and Lemma~\ref{lem:net} is the case $\delta=0$ of their
+Theorem~2. The remaining results are new.
+
+\section*{Data and code availability}
+The checking program, its saved output and the \LaTeX{} source are at
+\url{https://github.com/yspennstate/pseudo-finite-distance-queries}. The program \texttt{check\_q11.py} uses only the
+Python standard library and exact rational arithmetic; run with \texttt{--neg} it runs the negative control described
+above. The Math Brain store the agents worked with is described in~\cite{MathBrainPaper} and its public snapshot is
+at~\cite{MathBrainRepo}.
+
+\section*{Table of symbols}
+{\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{0.24\textwidth}p{0.68\textwidth}@{}}
+$\epsilon$, $\delta$ & the multiplicative and additive errors allowed in the answers \\
+$M$, $A$ & $M=1+\epsilon$ and $A=(M+1)\delta=(2+\epsilon)\delta$ \\
+$u=_{\epsilon,\delta}v$ & $u\le Mv+\delta$ and $v\le Mu+\delta$: the answer $u$ is legal for the distance $v$ \\
+$q_t$, $\hat d_t$, $w$ & a query point, the answer to it; $w$ also denotes a single answer \\
+$\Phi_T$ & the feasible region after $T$ answers \\
+$\hat x_T$ & the reconstructor's output \\
+$\OPT_X(T,\epsilon,\delta)$ & the value of the game with $T$ queries \\
+$\OPT_X(\epsilon,\delta)$ & its limit as $T\to\infty$ \\
+$r_X(S)$, $e_X(\alpha)$ & the Chebyshev radius of $S$ with centres in $X$, and $\sup\{r_X(S):\diam S\le\alpha\}$ \\
+$X$ & $\{0\}\cup\{2^{-j}:j\ge0\}$ in Theorem~\ref{thm:main}; a general metric space elsewhere \\
+$r$ & the largest $2^{-j}$ with $2^{-j}/2\le A$ (Theorem~\ref{thm:main}(a)) \\
+$k$ & $\lfloor2\log_2M\rfloor$ in Theorem~\ref{thm:main}(c) \\
+$U$, $u_j$, $d_j$ & $\{0\}\cup\{u_j\}$ with $u_j=2^{-2^j}$, and the gaps $d_j=u_j-u_{j+1}$ \\
+$X^{(j)}$ & the $j$-th Cantor--Bendixson derived set \\
+$B(c,\rho)$ & the open ball of radius $\rho$ about $c$ \\
+$\Delta$, $\tau$ & the quantities of Section~\ref{sec:cap} \\
+$\ell$ & the index of Section~\ref{sec:batch} \\
+$v$, $|v|$, $\lambda$ & a node of a tree (a word in the branch labels), its length, the empty word \\
+$Q_v$, $a_{vb}$ & the set at node $v$ and the centres of its children \\
+$s_v$, $\rho_v$ & the separation of the centres at $v$ and the radius of the children around them \\
+$t_X(M)$ & the largest depth of an $M$-tree in $X$ (Section~\ref{sec:questions}) \\
+$Y$ & $\{0\}\cup\{1/n:n\ge1\}$ (Proposition~\ref{prop:harmonic}) \\
+$N$, $\eta$ & a finite $\eta$-net (Lemma~\ref{lem:net}) \\
+$c_v$, $r_v$ & the centre and radius of the ball $Q_v$ (proof of Theorem~\ref{thm:derived}) \\
+$K$, $\beta$, $P$, $N_0$, $h$, $y_i$, $m_v$ & the parameters of the proof of Proposition~\ref{prop:harmonic} \\
+$Z$, $c_i$, $C_i$ & the space of Proposition~\ref{prop:rank3}, the centres $2^{-i}$ and the clusters around them \\
+$L$ & $1+\lfloor\log_2(5M^2/4)\rfloor$ (Proposition~\ref{prop:rank3}) \\
+$k'$ & $1+\lfloor2\log_2M\rfloor$ (Section~\ref{sec:main} and Proposition~\ref{prop:rank3}) \\
+$D$, $m$, $d$ & the largest and smallest distance from $q$ to $S$, and one such distance (Lemma~\ref{lem:common}) \\
+$J$ & the index after which $u_j/u_{j+1}>M^2$ (Section~\ref{sec:batch}) \\
+$s$, $\rho$, $\sigma$, $d$ & $s_v$ and $\rho_v$ at the current node, the smallest distance between the chosen leaf
+points, and the distance from the query to the far centre (Lemma~\ref{lem:tree}) \\
+$E$, $x_{n,i}$, $\iota$ & the ultrametric space of Proposition~\ref{prop:ultra}, its points and their levels \\
+$S$ & a set kept feasible: $\{r/2,r\}$ in Section~\ref{sec:main}, $\{x_{T+2,i}\}$ in Proposition~\ref{prop:ultra} \\
+$M$-scheme & the family of sets defined before~\eqref{eq:scheme} \\
+$\Lambda_q(w)$, $V_t$, $\eta$, $N$, $\gamma$ &the legal set of $w$ for $q$, the value recursion, and the net and margin
+in the proof of Proposition~\ref{prop:scheme} \\
+\end{longtable}}
+
+\begin{thebibliography}{9}
+\bibitem{MN} S.~Moran and E.~Nesterova, \emph{Reconstruction and secrecy under approximate distance queries},
+\arxiv{2511.06461}, version~1, 2025. Statement, equation and section numbers are cited from this version.
+\bibitem{FMN} Y.~Filmus, S.~Moran and E.~Nesterova, \emph{Optimal reconstruction from linear queries},
+\arxiv{2605.19625}, 2026.
+
+\bibitem{MNconf} S.~Moran and E.~Nesterova, \emph{Reconstruction and secrecy under approximate distance queries},
+Advances in Neural Information Processing Systems~38 (NeurIPS 2025),
+\url{https://proceedings.nips.cc/paper_files/paper/2025/hash/5f546165b2dd37cb82f96e7c0e042168-Abstract-Conference.html}.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026, \url{https://doi.org/10.5281/zenodo.24150837}; source at
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}.
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+\end{thebibliography}
+
+\end{document}

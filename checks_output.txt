@@ -1,0 +1,1 @@
+profile 48, common-reply 930, count3 876, count4 552, reply1/M 15, sparse 9, harmonic-tree 16834, Z-counts 1065, E-space 163031; failures 0
