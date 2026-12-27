@@ -1,5 +1,7 @@
 # An infinite compact space on which finitely many noisy distance queries are optimal
 
+[Paper (PDF)](paper/main.pdf)
+
 Yitzchak Shmalo, December 2026. Zenodo: https://doi.org/10.5281/zenodo.24791731
 
 Moran and Nesterova (Reconstruction and secrecy under approximate distance queries, arXiv:2511.06461, NeurIPS 2025)
